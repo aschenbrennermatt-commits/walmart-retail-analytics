@@ -5,9 +5,9 @@
 **Short answer:** Time of month matters more than most holidays. The clearest holiday exception is HOUSEHOLD_1 at store TX_1, which rises at US Thanksgiving when sales are normally falling.
 
 ## Key findings
-- Sales run about 9% high early in the month and 8% low late in the month, even without a major event.
+- Compared with nearby weeks, sales run about 9% high in early-month weeks (starting the 31st to the 6th) and 8% low in late-month weeks (starting the 17th to the 23rd), even without a major event.
 - Super Bowl week looks like the top event (+8%), but that matches a normal early-month week (+9%).
-- At US Thanksgiving (late November), HOUSEHOLD_1 at store TX_1 is up 6%, versus down 2% in a normal late-month week. It rose in all five years.
+- At US Thanksgiving (late November), HOUSEHOLD_1 at store TX_1 is up 6%, versus down 2% in a normal late-month week. It rose in all five years. The same department at TX_2 shows a similar pattern: up 5%, versus about flat.
 - FOODS_2 at store WI_2 falls 47% at Thanksgiving, but it already falls 36% in normal late-month weeks.
 - Christmas week falls about 16%, partly because stores close on December 25.
 
@@ -17,6 +17,16 @@
 3. A PySpark notebook builds a star schema: one sales table plus store, department and week tables.
 4. A Power BI semantic model adds the relationships and DAX measures.
 5. The report shows an overview, a holiday heatmap and an event ranking.
+
+## Files
+| File | What it does |
+|---|---|
+| [01_explore.ipynb](01_explore.ipynb) | First look at the raw sales, calendar and price files |
+| [02_reshape.ipynb](02_reshape.ipynb) | Turns daily product sales into weekly store and department sales |
+| [03_build_star_schema.ipynb](03_build_star_schema.ipynb) | Builds and checks the star schema in Fabric |
+| [04_time_of_month_check.sql](04_time_of_month_check.sql) | Compares event weeks with ordinary weeks at the same time of month |
+| [05_measures.dax](05_measures.dax) | The Power BI measures |
+| [walmart_dashboard.pdf](walmart_dashboard.pdf) | The report pages |
 
 ## How lift is measured
 Lift compares a week with the average of the weeks 2 and 3 before and after it. The weeks right beside an event are left out because they often include holiday shopping.
@@ -29,6 +39,7 @@ Event weeks were then compared with normal weeks at the same time of month. That
 - Every sale matches a store, a department and a week
 
 ## Limits
+- Revenue covers only the 3,049 products in the dataset, not each store's full sales.
 - Each event has only about five years of data, so these are starting points to test, not rules.
 - The Thanksgiving baseline includes busy December weeks, which makes Thanksgiving look weaker.
 - Sales are not the same as demand. A sold-out item records zero sales.

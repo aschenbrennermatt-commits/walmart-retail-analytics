@@ -1,0 +1,49 @@
+// DAX measures in the Walmart Sales Model (stored in fact_sales)
+
+Total Units = SUM(fact_sales[units])
+
+Total Revenue = SUM(fact_sales[revenue])
+
+Store Count = DISTINCTCOUNT(fact_sales[store_id])
+
+Revenue per Store = DIVIDE([Total Revenue], [Store Count])
+
+// Same Walmart weeks one year earlier, so part-year 2016 is compared fairly.
+// Read this with one year selected.
+Revenue LY =
+VAR CurYear = MAX(dim_week[wm_year])
+VAR CurWeeks = VALUES(dim_week[wm_week])
+RETURN
+CALCULATE([Total Revenue], REMOVEFILTERS(dim_week), dim_week[wm_year] = CurYear - 1, CurWeeks)
+
+YoY Growth % = DIVIDE([Total Revenue] - [Revenue LY], [Revenue LY])
+
+Category Share % = DIVIDE([Total Revenue], CALCULATE([Total Revenue], REMOVEFILTERS(dim_department)))
+
+// Average of the weeks 2 and 3 before and after the selected week
+Baseline Revenue =
+VAR Idx = SELECTEDVALUE(dim_week[week_index])
+RETURN
+AVERAGEX(
+    FILTER(ALL(dim_week[week_index]), dim_week[week_index] IN {Idx-3, Idx-2, Idx+2, Idx+3}),
+    VAR i = dim_week[week_index]
+    RETURN CALCULATE([Total Revenue], REMOVEFILTERS(dim_week), dim_week[week_index] = i)
+)
+
+// Returns blank, not -100%, when there is no revenue to compare
+Event Lift % =
+VAR Rev = [Total Revenue]
+VAR Base = [Baseline Revenue]
+RETURN
+IF(NOT ISBLANK(Rev) && NOT ISBLANK(Base), DIVIDE(Rev - Base, Base))
+
+Week Before Lift % =
+VAR Idx = SELECTEDVALUE(dim_week[week_index])
+VAR PrevRev = CALCULATE([Total Revenue], REMOVEFILTERS(dim_week), dim_week[week_index] = Idx - 1)
+VAR Base = [Baseline Revenue]
+RETURN
+IF(NOT ISBLANK(PrevRev) && NOT ISBLANK(Base), DIVIDE(PrevRev - Base, Base))
+
+Avg Event Lift % = AVERAGEX(VALUES(dim_week[week_index]), [Event Lift %])
+
+Avg Week Before Lift % = AVERAGEX(VALUES(dim_week[week_index]), [Week Before Lift %])
